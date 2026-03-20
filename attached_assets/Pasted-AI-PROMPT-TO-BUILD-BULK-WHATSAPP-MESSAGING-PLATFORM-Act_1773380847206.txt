@@ -1,0 +1,423 @@
+AI PROMPT TO BUILD BULK WHATSAPP MESSAGING PLATFORM
+
+Act as a senior full-stack developer and software architect and generate a complete SaaS web application for Bulk WhatsApp Messaging using WhatsApp Web automation (not WhatsApp Business API).
+
+The platform must support multi-user login, WhatsApp QR connection, bulk messaging campaigns, templates with buttons, and chat functionality.
+
+Generate full working source code, folder structure, database schema, backend logic, and frontend UI.
+
+TECHNOLOGY STACK
+
+Backend
+Laravel (PHP)
+
+Frontend
+HTML
+CSS
+Bootstrap 5
+JavaScript
+AJAX
+jQuery
+
+Database
+MySQL
+
+Automation Service
+Node.js
+Express.js
+whatsapp-web.js
+Puppeteer
+
+Server
+VPS / Ubuntu / Localhost
+
+Laravel and Node.js must communicate via REST API
+
+USER ROLES
+Admin
+
+Admin can:
+
+• View system analytics
+• Manage users
+• Monitor campaigns
+• View logs
+• Manage templates
+
+User
+
+Users can:
+
+• Register account
+• Login / logout
+• Connect WhatsApp via QR code
+• Manage contacts
+• Create message templates
+• Create campaigns
+• Send bulk messages
+• Chat with contacts
+
+USER AUTHENTICATION
+
+Create authentication system with:
+
+User registration
+User login
+Logout
+Password hashing
+
+Registration fields:
+
+name
+email
+password
+company_name
+phone
+
+DASHBOARD
+
+After login show dashboard statistics:
+
+Total contacts
+Total campaigns
+Total messages sent
+Failed messages
+WhatsApp connection status
+
+Also show simple charts for:
+
+Messages per day
+Campaign performance
+
+WHATSAPP CONNECTION (QR LOGIN)
+
+Each user must connect their own WhatsApp account.
+
+Flow:
+
+1 User clicks Connect WhatsApp
+2 Laravel calls Node API
+3 Node generates QR code
+4 QR code shown in UI
+5 User scans QR code
+6 Session saved
+
+Session should be stored like:
+
+sessions/user_{user_id}
+
+Allow:
+
+Reconnect
+Disconnect
+Session persistence
+
+CONTACT MANAGEMENT
+
+Users can manage contacts.
+
+Contact fields:
+
+id
+user_id
+name
+phone
+tags
+created_at
+
+Features:
+
+Add contact
+Edit contact
+Delete contact
+Upload contacts via CSV
+Search contacts
+
+CSV example:
+
+name,phone
+John,919876543210
+David,918888888888
+
+MESSAGE TEMPLATES
+
+Users can create reusable templates.
+
+Template fields:
+
+id
+user_id
+name
+message
+created_at
+
+Templates support variables:
+
+{name}
+{phone}
+{company}
+
+Example template:
+
+Hello {name},
+Thank you for contacting {company}.
+
+TEMPLATE BUTTONS (CALL TO ACTION)
+
+Allow adding buttons inside templates.
+
+Example message:
+
+Hello {name}
+
+Choose an option below.
+
+Buttons:
+
+Visit Website
+Call Now
+Chat Support
+
+Store buttons in database.
+
+Fields:
+
+template_id
+button_text
+button_url
+button_type
+
+CAMPAIGN MANAGEMENT
+
+Users can create campaigns.
+
+Campaign fields:
+
+campaign_name
+template_id
+contacts
+schedule_time
+
+Features:
+
+Create campaign
+Select template
+Select contacts
+Start campaign
+
+Laravel sends campaign data to Node server.
+
+BULK MESSAGING SYSTEM
+
+Node server receives request:
+
+POST /send-campaign
+
+Node sends messages to contacts one by one.
+
+Add delay between messages:
+
+3 to 5 seconds
+
+Store sending status in database.
+
+MESSAGE LOGS
+
+Create message_logs table.
+
+Fields:
+
+id
+user_id
+campaign_id
+phone
+message
+status
+sent_at
+
+Status:
+
+sent
+failed
+pending
+
+Display logs in UI.
+
+CHAT SYSTEM
+
+Create a WhatsApp-like chat interface.
+
+Features:
+
+Inbox view
+Conversation list
+Send message
+Receive message
+Auto refresh
+
+Use AJAX polling.
+
+MEDIA MESSAGING
+
+Allow sending:
+
+Images
+PDF
+Videos
+Documents
+
+Upload media from UI.
+
+Node.js sends using whatsapp-web.js.
+
+MULTI WHATSAPP ACCOUNT SUPPORT
+
+Users can connect multiple WhatsApp accounts.
+
+Create table:
+
+whatsapp_accounts
+
+Fields:
+
+id
+user_id
+session_name
+status
+
+DATABASE TABLES
+
+Create migrations for:
+
+users
+contacts
+templates
+template_buttons
+campaigns
+campaign_contacts
+message_logs
+whatsapp_accounts
+chats
+chat_messages
+
+NODE.JS WHATSAPP SERVER
+
+Create Node.js Express service.
+
+Routes:
+
+GET /qr/{userId}
+Generate QR code
+
+POST /send-message
+Send single message
+
+POST /send-campaign
+Send bulk campaign
+
+GET /status/{userId}
+Check connection status
+
+Use libraries:
+
+whatsapp-web.js
+puppeteer
+express
+qrcode
+axios
+
+Maintain WhatsApp sessions per user.
+
+USER INTERFACE PAGES
+
+Create Bootstrap UI pages:
+
+Login page
+Register page
+Dashboard
+WhatsApp connection page
+Contacts page
+Upload CSV page
+Templates page
+Create campaign page
+Campaign list page
+Chat page
+Message logs page
+Settings page
+
+EXTRA FEATURES
+
+Add:
+
+Message delay system
+Campaign scheduler
+Media sending
+Campaign analytics
+Contact tagging
+Multi user support
+
+PROJECT FOLDER STRUCTURE
+
+Laravel backend structure:
+
+app/
+Controllers/
+Models/
+
+database/
+migrations/
+
+resources/
+views/
+
+routes/
+web.php
+api.php
+
+Node server structure:
+
+whatsapp-server/
+
+server.js
+routes/
+controllers/
+sessions/
+
+SECURITY
+
+Implement:
+
+CSRF protection
+Input validation
+Authentication middleware
+
+DEPLOYMENT GUIDE
+
+Explain how to run the system.
+
+Laravel:
+
+composer install
+php artisan migrate
+php artisan serve
+
+Node server:
+
+npm install
+node server.js
+
+Database:
+
+Import MySQL database.
+
+OUTPUT FORMAT
+
+Generate output in sections:
+
+1 Project Folder Structure
+2 Database Migrations
+3 Laravel Backend Code
+4 Node.js WhatsApp Bot
+5 Frontend UI
+6 API Integration
+7 Deployment Guide

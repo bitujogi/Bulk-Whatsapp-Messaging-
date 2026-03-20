@@ -1,0 +1,1107 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Bulk WhatsApp Messaging Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: contacts
+    description: Contact management
+  - name: templates
+    description: Message templates
+  - name: campaigns
+    description: Campaign management
+  - name: messages
+    description: Message logs
+  - name: whatsapp
+    description: WhatsApp connection management
+  - name: chat
+    description: Chat operations
+  - name: dashboard
+    description: Dashboard statistics
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List contacts
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactListResponse"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create a contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactRequest"
+      responses:
+        "201":
+          description: Contact created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/import:
+    post:
+      operationId: importContacts
+      tags: [contacts]
+      summary: Import contacts from CSV data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportContactsRequest"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+
+  /contacts/{id}:
+    get:
+      operationId: getContact
+      tags: [contacts]
+      summary: Get a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    put:
+      operationId: updateContact
+      tags: [contacts]
+      summary: Update a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactRequest"
+      responses:
+        "200":
+          description: Contact updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Delete a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List templates
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+    post:
+      operationId: createTemplate
+      tags: [templates]
+      summary: Create a template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateRequest"
+      responses:
+        "201":
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+
+  /templates/{id}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get a template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+    put:
+      operationId: updateTemplate
+      tags: [templates]
+      summary: Update a template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateRequest"
+      responses:
+        "200":
+          description: Template updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+    delete:
+      operationId: deleteTemplate
+      tags: [templates]
+      summary: Delete a template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /campaigns:
+    get:
+      operationId: listCampaigns
+      tags: [campaigns]
+      summary: List campaigns
+      responses:
+        "200":
+          description: List of campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Campaign"
+    post:
+      operationId: createCampaign
+      tags: [campaigns]
+      summary: Create a campaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCampaignRequest"
+      responses:
+        "201":
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+
+  /campaigns/{id}:
+    get:
+      operationId: getCampaign
+      tags: [campaigns]
+      summary: Get a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Campaign
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+    delete:
+      operationId: deleteCampaign
+      tags: [campaigns]
+      summary: Delete a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /campaigns/{id}/start:
+    post:
+      operationId: startCampaign
+      tags: [campaigns]
+      summary: Start a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Campaign started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /campaigns/{id}/logs:
+    get:
+      operationId: getCampaignLogs
+      tags: [campaigns]
+      summary: Get campaign message logs
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Campaign logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MessageLog"
+
+  /messages/logs:
+    get:
+      operationId: listMessageLogs
+      tags: [messages]
+      summary: List message logs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [sent, failed, pending]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Message logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageLogListResponse"
+
+  /whatsapp/accounts:
+    get:
+      operationId: listWhatsappAccounts
+      tags: [whatsapp]
+      summary: List WhatsApp accounts
+      responses:
+        "200":
+          description: WhatsApp accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WhatsappAccount"
+    post:
+      operationId: createWhatsappAccount
+      tags: [whatsapp]
+      summary: Add a WhatsApp account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWhatsappAccountRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhatsappAccount"
+
+  /whatsapp/accounts/{id}/qr:
+    get:
+      operationId: getWhatsappQR
+      tags: [whatsapp]
+      summary: Get QR code for WhatsApp connection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: QR code data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QRResponse"
+
+  /whatsapp/accounts/{id}/status:
+    get:
+      operationId: getWhatsappStatus
+      tags: [whatsapp]
+      summary: Get WhatsApp connection status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Connection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhatsappAccount"
+
+  /whatsapp/accounts/{id}/disconnect:
+    post:
+      operationId: disconnectWhatsapp
+      tags: [whatsapp]
+      summary: Disconnect WhatsApp account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /chat/conversations:
+    get:
+      operationId: listConversations
+      tags: [chat]
+      summary: List chat conversations
+      responses:
+        "200":
+          description: Conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+
+  /chat/conversations/{phone}:
+    get:
+      operationId: getConversation
+      tags: [chat]
+      summary: Get conversation messages
+      parameters:
+        - name: phone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  /chat/send:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChatMessageRequest"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        success:
+          type: boolean
+      required: [message, success]
+
+    RegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        company_name:
+          type: string
+        phone:
+          type: string
+      required: [name, email, password, company_name]
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        company_name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [admin, user]
+        created_at:
+          type: string
+          format: date-time
+      required: [id, name, email, company_name, role, created_at]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required: [user, message]
+
+    DashboardStats:
+      type: object
+      properties:
+        total_contacts:
+          type: integer
+        total_campaigns:
+          type: integer
+        total_messages_sent:
+          type: integer
+        failed_messages:
+          type: integer
+        pending_messages:
+          type: integer
+        whatsapp_connected:
+          type: boolean
+        messages_per_day:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMessageStat"
+        campaign_performance:
+          type: array
+          items:
+            $ref: "#/components/schemas/CampaignPerformanceStat"
+      required:
+        [
+          total_contacts,
+          total_campaigns,
+          total_messages_sent,
+          failed_messages,
+          pending_messages,
+          whatsapp_connected,
+          messages_per_day,
+          campaign_performance,
+        ]
+
+    DailyMessageStat:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+        failed:
+          type: integer
+      required: [date, count, failed]
+
+    CampaignPerformanceStat:
+      type: object
+      properties:
+        campaign_name:
+          type: string
+        sent:
+          type: integer
+        failed:
+          type: integer
+        total:
+          type: integer
+      required: [campaign_name, sent, failed, total]
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        tags:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required: [id, user_id, name, phone, created_at]
+
+    CreateContactRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        tags:
+          type: string
+      required: [name, phone]
+
+    ContactListResponse:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contact"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [contacts, total, page, limit]
+
+    ImportContactsRequest:
+      type: object
+      properties:
+        csv_data:
+          type: string
+          description: CSV content with name,phone columns
+      required: [csv_data]
+
+    ImportResult:
+      type: object
+      properties:
+        imported:
+          type: integer
+        failed:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+      required: [imported, failed, errors]
+
+    TemplateButton:
+      type: object
+      properties:
+        id:
+          type: integer
+        template_id:
+          type: integer
+        button_text:
+          type: string
+        button_url:
+          type: string
+          nullable: true
+        button_type:
+          type: string
+          enum: [url, phone, quick_reply]
+      required: [id, template_id, button_text, button_type]
+
+    Template:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        message:
+          type: string
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateButton"
+        created_at:
+          type: string
+          format: date-time
+      required: [id, user_id, name, message, buttons, created_at]
+
+    CreateTemplateButtonRequest:
+      type: object
+      properties:
+        button_text:
+          type: string
+        button_url:
+          type: string
+        button_type:
+          type: string
+          enum: [url, phone, quick_reply]
+      required: [button_text, button_type]
+
+    CreateTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        message:
+          type: string
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateTemplateButtonRequest"
+      required: [name, message]
+
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        campaign_name:
+          type: string
+        template_id:
+          type: integer
+        template:
+          $ref: "#/components/schemas/Template"
+          nullable: true
+        status:
+          type: string
+          enum: [draft, running, completed, failed, paused]
+        schedule_time:
+          type: string
+          format: date-time
+          nullable: true
+        total_contacts:
+          type: integer
+        sent_count:
+          type: integer
+        failed_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+        [
+          id,
+          user_id,
+          campaign_name,
+          template_id,
+          status,
+          total_contacts,
+          sent_count,
+          failed_count,
+          created_at,
+        ]
+
+    CreateCampaignRequest:
+      type: object
+      properties:
+        campaign_name:
+          type: string
+        template_id:
+          type: integer
+        contact_ids:
+          type: array
+          items:
+            type: integer
+        schedule_time:
+          type: string
+          format: date-time
+          nullable: true
+        whatsapp_account_id:
+          type: integer
+      required: [campaign_name, template_id, contact_ids, whatsapp_account_id]
+
+    MessageLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        campaign_id:
+          type: integer
+          nullable: true
+        phone:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [sent, failed, pending]
+        error_message:
+          type: string
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required: [id, user_id, phone, message, status, created_at]
+
+    MessageLogListResponse:
+      type: object
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageLog"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [logs, total, page, limit]
+
+    WhatsappAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        session_name:
+          type: string
+        phone_number:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [disconnected, connecting, connected, error]
+        created_at:
+          type: string
+          format: date-time
+      required: [id, user_id, session_name, status, created_at]
+
+    CreateWhatsappAccountRequest:
+      type: object
+      properties:
+        session_name:
+          type: string
+      required: [session_name]
+
+    QRResponse:
+      type: object
+      properties:
+        qr_code:
+          type: string
+          description: Base64 encoded QR code image or QR string
+        status:
+          type: string
+          enum: [waiting, connected, error]
+      required: [qr_code, status]
+
+    Conversation:
+      type: object
+      properties:
+        phone:
+          type: string
+        contact_name:
+          type: string
+          nullable: true
+        last_message:
+          type: string
+          nullable: true
+        last_message_at:
+          type: string
+          format: date-time
+          nullable: true
+        unread_count:
+          type: integer
+      required: [phone, unread_count]
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        phone:
+          type: string
+        message:
+          type: string
+        direction:
+          type: string
+          enum: [inbound, outbound]
+        media_url:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required: [id, user_id, phone, message, direction, created_at]
+
+    SendChatMessageRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+        message:
+          type: string
+        whatsapp_account_id:
+          type: integer
+      required: [phone, message, whatsapp_account_id]
